@@ -1,0 +1,6 @@
+[
+  {"item": "Z9", "stock": 1, "minimum": 3},
+  {"item": "F2", "stock": 5, "minimum": 4},
+  {"item": "K1", "stock": 3, "minimum": 3},
+  {"item": "A7", "stock": 0, "minimum": 5}
+]

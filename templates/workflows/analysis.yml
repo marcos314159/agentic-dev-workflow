@@ -1,0 +1,26 @@
+name: Gate de analise
+on:
+  workflow_call:
+    inputs:
+      verification:
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  analise:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Exigir sucesso de todos os passos do projeto
+        env:
+          VERIFIED: ${{ inputs.verification }}
+        run: test "$VERIFIED" = success
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: 'python -m pip install --require-hashes --only-binary=:all: -r .ci/analysis.lock'
+      - run: semgrep scan --config .ci/semgrep.yml --metrics=off --strict --error .
