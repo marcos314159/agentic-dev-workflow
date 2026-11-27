@@ -25,7 +25,16 @@ APPROVED_CODE = {
 PILOT_FILES = ("pilot/stock.py", "pilot/verify.py", "pilot/fixtures/valid.json", "pilot/fixtures/invalid.json")
 INPUTS = {"policy": tuple(POLICIES), "pilot": PILOT_FILES, "unit": PILOT_FILES + ("tests/test_pilot.py",)}
 INPUTS.update({name: (file,) for name, file in SAMPLES.items()})
-GATE_CODE = ("scripts/workflowlib/adapters.py", "scripts/workflowlib/gates.py", "scripts/workflowlib/policy.py")
+# A evidência depende também das rotinas de leitura e armazenamento importadas.
+GATE_CODE = (
+    "scripts/foundation.py",
+    "scripts/workflowlib/__init__.py",
+    "scripts/workflowlib/adapters.py",
+    "scripts/workflowlib/gates.py",
+    "scripts/workflowlib/local.py",
+    "scripts/workflowlib/policy.py",
+    "scripts/workflowlib/storage.py",
+)
 ALLOWED = set(PROFILES.values()).union(GATE_CODE, *INPUTS.values())
 STATUSES = {"passed", "failed", "blocked", "missing", "invalid", "timeout", "stale"}
 LEVELS = {"none", "low", "medium", "high", "critical"}

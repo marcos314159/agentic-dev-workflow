@@ -68,6 +68,36 @@ class GateTests(LocalCase):
         rerun = gates.execute(self.space, "fixtures", base=self.base, source=source)
         self.assertEqual(next(c["status"] for c in rerun["checks"] if c["id"] == "semgrep"), "invalid")
 
+    def test_evidence_expires_when_validation_dependency_changes(self):
+        self.init()
+        source = self.source()
+        dependencies = (
+            "scripts/foundation.py", "scripts/workflowlib/__init__.py",
+            "scripts/workflowlib/local.py", "scripts/workflowlib/storage.py",
+        )
+        # Prepare também os arquivos ausentes de um catálogo incompleto, para
+        # que a regressão detecte a falta de hash e não um FileNotFoundError.
+        for name in dependencies:
+            path = source / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes((BASE / name).read_bytes())
+        result = gates.execute(self.space, "pilot", base=self.base, source=source)
+        self.assertTrue(result["approved"])
+        with session(self.space, base=self.base) as db:
+            for name in dependencies:
+                with self.subTest(name=name):
+                    path = source / name
+                    original = path.read_bytes()
+                    try:
+                        path.write_bytes(original + b"\n# synthetic revision\n")
+                        view = gates.report(db, result["id"], source=source, now=result["created"])
+                        self.assertFalse(view["approved"])
+                        self.assertEqual({c["status"] for c in view["checks"]}, {"stale"})
+                    finally:
+                        path.write_bytes(original)
+            self.assertTrue(gates.report(db, result["id"], source=source,
+                                         now=result["created"])["approved"])
+
     def test_report_tampering_and_missing_run(self):
         self.init()
         with self.assertRaisesRegex(Invalid, "missing_evidence"):

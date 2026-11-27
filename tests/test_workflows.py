@@ -70,3 +70,46 @@ class WorkflowContractTests(unittest.TestCase):
                 for action in re.findall(r"uses: ([^\s]+)", data):
                     if not action.startswith("./"):
                         self.assertRegex(action, r"^[a-zA-Z0-9_/-]+@[0-9a-f]{40}$")
+
+    def assert_execution_conditions(self, name, data):
+        # Contrato do formato escalar e em bloco usado pelos templates, não
+        # substitui um parser/validador de GitHub Actions para YAML arbitrário.
+        allowed = {
+            "ci": [], "analysis": [],
+            "python": [("gate", "    if: always()")],
+            "javascript": [("gate", "    if: always()")],
+            "static": [("gate", "    if: always()")],
+            "dotnet": [("gate", "    if: always()")],
+            "entrega": [("verificar", "    if: github.ref_type == 'tag' && github.ref_protected && startsWith(github.ref_name, 'v')")],
+        }
+        _, jobs = data.split("\njobs:\n")
+        actual = []
+        job = None
+        for line in jobs.splitlines():
+            header = re.fullmatch(r"  ([A-Za-z_][A-Za-z0-9_-]*):", line)
+            if header:
+                job = header[1]
+            if re.match(r"""^\s*(?:if|'if'|"if")\s*:""", line):
+                actual.append((job, line))
+        self.assertEqual(actual, allowed[name])
+
+    def test_required_execution_conditions(self):
+        folder = BASE / "templates/workflows"
+        for file in sorted(folder.glob("*.yml")):
+            with self.subTest(name=file.name):
+                self.assert_execution_conditions(file.stem, file.read_text(encoding="utf-8"))
+
+    def test_contract_rejects_condition_bypasses(self):
+        folder = BASE / "templates/workflows"
+        variants = (
+            ("javascript", "      - run: npm run typecheck",
+             "      - run: npm run typecheck\n        if: ${{ false }}"),
+            ("entrega", "  publicar:\n", "  publicar:\n    if: always()\n"),
+        )
+        for name, before, after in variants:
+            with self.subTest(name=name):
+                original = (folder / (name + ".yml")).read_text(encoding="utf-8")
+                self.assertEqual(original.count(before), 1)
+                self.assert_execution_conditions(name, original)
+                with self.assertRaises(AssertionError):
+                    self.assert_execution_conditions(name, original.replace(before, after))
