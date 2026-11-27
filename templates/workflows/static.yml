@@ -1,0 +1,36 @@
+name: CI Web estatica
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  verificar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: npm ci --ignore-scripts
+      - run: npm run format:check
+      - run: npm run lint:html
+      - run: npm run lint:css
+      - run: npm run test:unit
+      - run: npm run build
+      - run: npm run test:links
+      - run: npm run test:integration
+      - run: npm audit --audit-level=high
+
+  gate:
+    if: always()
+    needs: verificar
+    permissions:
+      contents: read
+    uses: ./.github/workflows/analysis.yml
+    with:
+      verification: ${{ needs.verificar.result }}

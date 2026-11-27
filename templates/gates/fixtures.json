@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "required": ["policy", "pilot", "unit", "semgrep"],
+  "optional": ["eslint", "junit", "sonarqube"]
+}

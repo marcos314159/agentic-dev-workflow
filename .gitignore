@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+/diagnostico.json
+/.foundation-test-*/
+/.foundation-local/
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+.aws/
+.ssh/

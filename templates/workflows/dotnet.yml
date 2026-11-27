@@ -1,0 +1,32 @@
+name: CI .NET
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  verificar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: dotnet restore Project.sln --locked-mode -p:NuGetAudit=true -p:NuGetAuditMode=all -p:TreatWarningsAsErrors=true
+      - run: dotnet format Project.sln --no-restore --verify-no-changes
+      - run: dotnet build Project.sln -c Release --no-restore -warnaserror -p:RunAnalyzersDuringBuild=true
+      - run: dotnet test tests/Unit/Unit.csproj -c Release --no-build -- RunConfiguration.TreatNoTestsAsError=true
+      - run: dotnet test tests/Integration/Integration.csproj -c Release --no-build -- RunConfiguration.TreatNoTestsAsError=true
+
+  gate:
+    if: always()
+    needs: verificar
+    permissions:
+      contents: read
+    uses: ./.github/workflows/analysis.yml
+    with:
+      verification: ${{ needs.verificar.result }}
