@@ -14,7 +14,7 @@ from workflowlib.storage import initialize, session
 
 class LocalCase(unittest.TestCase):
     def setUp(self):
-        self.base = BASE / (".foundation-test-" + uuid4().hex)
+        self.base = BASE / (".foundation-test-" + uuid4().hex[:16])
         self.base.mkdir()
         self.addCleanup(self.clean_fixture)
         self.space = "synthetic"

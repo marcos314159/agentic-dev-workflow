@@ -34,9 +34,9 @@ def parser():
     init.add_argument("--attempts", type=int, action=UniqueOption)
     add = commands.add_parser("add", help="registrar tarefa e critérios ID=texto")
     add.add_argument("task")
-    add.add_argument("--title", required=True)
+    add.add_argument("--title", required=True, action=UniqueOption)
     add.add_argument("--criterion", action="append", required=True)
-    add.add_argument("--priority", type=int, default=5)
+    add.add_argument("--priority", type=int, action=UniqueOption)
     add.add_argument("--depends", action="append", default=[])
     add.add_argument("--assigned", action=UniqueOption)
     add.add_argument("--gate", choices=("pilot",), action=UniqueOption, help="exigir evidência local na conclusão")
@@ -47,7 +47,7 @@ def parser():
     view = commands.add_parser("gate-report", help="reavaliar uma execução armazenada")
     view.add_argument("run")
     for output in (gate, view):
-        output.add_argument("--format", choices=("json", "markdown"), default="json")
+        output.add_argument("--format", choices=("json", "markdown"), action=UniqueOption)
     manifest = commands.add_parser("manifest", help="registrar seleção explícita de arquivos")
     manifest.add_argument("task")
     manifest.add_argument("--file", dest="files", action="append", required=True)
@@ -55,15 +55,15 @@ def parser():
         note = commands.add_parser(kind)
         note.add_argument("task")
         note.add_argument("code")
-        note.add_argument("--summary", required=True)
-        note.add_argument("--detail", required=True, help="motivo da decisão ou próximo passo")
+        note.add_argument("--summary", required=True, action=UniqueOption)
+        note.add_argument("--detail", required=True, action=UniqueOption, help="motivo da decisão ou próximo passo")
     handoff = commands.add_parser("handoff", help="emitir JSON local para retomada")
     handoff.add_argument("task")
-    handoff.add_argument("--to", required=True)
-    handoff.add_argument("--since", type=int, default=0)
+    handoff.add_argument("--to", required=True, action=UniqueOption)
+    handoff.add_argument("--since", type=int, action=UniqueOption)
     for name in ("list", "report", "events", "simulate", "policy"):
         commands.add_parser(name)
-    commands.add_parser("ready").add_argument("--worker")
+    commands.add_parser("ready").add_argument("--worker", action=UniqueOption)
     commands.add_parser("claim").add_argument("worker")
     for name in ("assign", "depend", "block", "unblock", "submit", "complete", "fail", "recover", "reject"):
         command = commands.add_parser(name)
@@ -93,6 +93,10 @@ def run(args):
     options = vars(args).copy()
     command, space = options.pop("command"), options.pop("space")
     space = "default" if space is None else space
+    if command == "add" and options["priority"] is None:
+        options["priority"] = 5
+    if command == "handoff" and options["since"] is None:
+        options["since"] = 0
     if command in ("policy", "complete"):
         checked = policies()
         if command == "policy":

@@ -101,3 +101,56 @@ Manifestos versionados, decisões, notas curtas e handoff JSON com cursor por ta
 Segunda rodada de revisão. A suíte anterior executou 52 testes com uma omissão de plataforma. Encontradas três lacunas de evidência: o oráculo aceitava chave JSON duplicada se o último valor estivesse correto, o relatório podia aceitar a combinação contraditória de “passou” com saída 1 em evidência com checksum consistente e o inventário era conferido principalmente contra ele mesmo. Corrigidos os três pontos, acrescentada proteção na leitura direta de fixtures do piloto e unificada a rejeição de opções ambíguas entre as CLIs. A impressão digital de um gate inclui o runtime. A consulta ao gate anterior à mudança retornou `stale` e código 1.
 
 A repetição passou em 52 testes, com 1 omitido de 53 descobertos. Os sete YAMLs foram novamente lidos pelo parser local. Os templates por stack também podem compor o job de verificação da entrega manual. O quadro resolveu reserva, recuperação e triagem no piloto; agendamento distribuído, autenticação e runners continuam a cargo de ferramentas existentes. Limites de escala, confiança e custo de adoção entram no guia final. Próximo passo: verificar o quickstart numa cópia limpa do inventário e registrar entrega.
+
+## Foundation v0.4
+
+Objetivo autorizado: fechar o quickstart v0.3 e entregar validação offline da adoção, gates, quadro e contratos. Risco médio nas interfaces locais. Um executor, somente documentação, inventário, scripts, testes e cópias sintéticas nesta worktree. Parar a operação que exija rede, credencial, elevação, escrita externa, integração ou remoção de dados preexistentes.
+
+Raiz e branch confirmadas; `git status --short --branch` inicialmente limpo. A etapa 10 anterior já tinha duas revisões; pendiam reprodução limpa e entrega (11). Antes da primeira edição, `python -I -B -m unittest discover -s tests -v` descobriu 53 casos em 10,391 s: 52 passaram, symlink real omitido. Aceitação: reproduzir quickstart sem estado local, medir detecção de mutantes, verificar recuperação e instalação repetida nos consumidores sintéticos, publicar a matriz local e distinguir verificações reais de mocks.
+
+
+### Fechamento v0.3 e auditoria inicial
+
+Cópia nova dos 65 arquivos do inventário, conferidos com `git ls-files`. Os quatro subcomandos, o piloto, policy, simulate e a suíte passaram na cópia. Simulação em 1,433 s, suíte em 10,026 s. README, quickstart e relatório registram a etapa 11. Testes antigos de concorrência usavam threads, o teste do perfil com chave duplicada tinha mais de um motivo para reprovar e os testes de CI buscavam substrings. O caso de symlink tentava criação real; a omissão por indisponibilidade precisa continuar visível. Próximo passo: controles dirigidos em cópias e regressões por comportamento.
+
+### Mutação dirigida
+
+Primeira execução de `python -I -B scripts/mutations.py`: 8 detectadas, JSON sobrevivente, escopo inconclusiva. O caso JSON anterior era inválido também pelo esquema; agora a única diferença no controle é a chave repetida. O caminho sintético não autorizado agora existe na fixture para observar a recusa antes da leitura. Cada mutante tem cópia nova e controle verde do mesmo teste; erros inesperados e timeouts são inconclusivos. Sondagem de symlink retornou WinError 1314. O teste agora distingue privilégio ausente de erros inesperados. A CLI também aceitou duas prioridades singulares e aplicou a última (2). Próximo passo: verificar regressões e contenção.
+
+### Robustez, fronteiras e adoção
+
+`test_gates.py` passou nos 10 casos após reproduzir em vermelho o envelope sem `attempt` que o relatório aceitava. A falha injetada durante o relatório deixou zero execuções persistidas; a repetição aprovou. Rejeitadas opções singulares repetidas na CLI, preservados defaults. `test_robustness.py` passou nos 10 casos, inclusive timeout real com escritor SQLite retido, três processos para uma vaga, reapresentação e recuperação atrasada. Na primeira rodada o pool multiprocessing recebeu WinError 5 no pipe nomeado. A segunda usou subprocessos finitos e marcadores na própria fixture. Os dez mutantes foram detectados após a melhoria dos dois controles.
+
+`test_adoption.py` passou nos seis casos em 4,791 s. Quatro árvores consumidoras, repetição sem reescrita, retomada após interrupção, conflito de configuração, retirada reversível e backup ocupado. Executados Python, Node para JS e TS, parser HTML e compilador/runtime .NET locais sem restore. Próximo passo: testar os contratos de encaminhamento com handoff real e respostas sintéticas, registrar a matriz e repetir em instalação limpa.
+
+### Contratos e revisão de simplicidade
+
+`test_routing.py` passou nos três testes com pacote real e mock, cobrindo seleção local/remota, pausa, retomada, oráculo independente e sugestões limitadas ao catálogo. Sem transporte ou provedor conectado. As seis skills têm 20 linhas cada e 104–130 palavras; o prompt de nove linhas repetia três campos do handoff e agora remete ao pacote. Templates de CI passaram a exigir que os termos dos comandos de verificação estejam em linhas de execução do job correto. A segurança documenta prevenção, detecção e obrigações do ambiente. Próximo passo: medições sequenciais e verificação integral da entrega.
+
+### Primeira verificação integral e correção de adoção
+
+Worktree: 69 descobertos, 68 aprovados e 1 skip em 22,270 s; dez mutantes detectados. Diagnóstico 79/79. O quickstart passou na instalação limpa, mas dois casos de adoção JS aninhada falharam na suíte executada a partir dela. Reprodução direta mostrou FileNotFoundError no caminho de 260 caracteres para javascript.yml. O nome da pasta de estágio era maior que o do destino final. Encurtado para `.fnd-partial`; manter a mesma profundidade na repetição. Caminhos além do limite efetivo do host permanecem dependentes da plataforma.
+
+### Verificação da ferramenta a partir do consumidor
+
+Após encurtar o estágio, as duas suítes passaram: 68 aprovados e um skip em cada; a retirada preservou o banco na guarda. Executar também as mutações de dentro dessa instalação profunda revelou sete controles inconclusivos antes de aplicar os defeitos. A composição de duas fixtures de UUID longo resultava em até 285 caracteres para o journal SQLite. Reduzidos apenas os sufixos aleatórios dessas duas fixtures para 16 hexadecimais, preservando criação exclusiva, confinamento, carga e asserções. Repetir nas duas raízes.
+
+### Entrega v0.4
+
+Repetição final sequencial: ambiente 3/3, estrutura 73/73, segurança 3/3, diagnóstico 79/79. Suíte completa na worktree em 22,610 s e no kit instalado em 21,828 s; em cada raiz, 69 descobertos, 68 aprovados e um skip de symlink. Dez mutações detectadas nas duas raízes, zero sobreviventes e zero inconclusivas (9,819 s e 9,622 s incluindo inicialização). Gate pilot aprovou, fixtures retornou 1 como esperado, e a retirada deixou o consumidor vazio com o banco preservado na guarda. Testados a mesma profundidade e os mesmos oráculos após a correção dos comprimentos de caminho.
+
+`git diff --check` passou; inventário confrontado com `git ls-files` e novos arquivos não ignorados nas pastas de distribuição. Links relativos e oito arquivos novos inspecionados. Relatório, comandos, limites e recomendações em `docs/validacao-v04.md`. Alterações locais prontas para revisão humana. Os resíduos históricos permanecem preservados.
+
+## Auditoria independente da v0.4
+
+Raiz e branch conferidas pelos dois comandos Git do AGENTS.md. A referência é `bf6420d`. O estado inicial continha 12 arquivos versionados modificados e oito novos. O objetivo é decidir a prontidão de adoção com evidência local independente. Critérios de conclusão incluem comparar o inventário, repetir o README e as mutações, conferir os controles e os contratos de CI, instalar e retirar uma distribuição limpa, reproduzir cada defeito corrigido e repetir as verificações afetadas.
+
+Um executor nesta worktree, com até duas rodadas. O risco é médio para correções no kit e nos testes. Os caminhos de escrita abrangem este progresso, o relatório em docs, correções mínimas nos arquivos examinados e fixtures exclusivas da execução. Parar a operação que dependa de rede, credencial, privilégio adicional, dados preexistentes a remover, ativação ou execução hospedada. Próxima etapa é estabelecer a linha de base e confrontar os resultados com os contratos.
+
+### Rodada 1 • evidência antes das correções
+
+Os 65 caminhos de HEAD mais os oito novos coincidiram com os 73 do inventário. Os comandos do README retornaram 0, com 3/73/3 checks e 79 no agregado. Python 3.13.7 executou 69 testes em 22,267 s, com 68 aprovações e uma omissão do symlink real. O hard link passou. Os dez mutantes catalogados foram detectados. Um controle sem mudança sobreviveu e a âncora inexistente ficou inconclusiva.
+
+Em cópia exclusiva, o instalador devolveu 0 com um template obrigatório vazio. Logo após, estrutura devolveu 1 para esse mesmo arquivo. Os dois testes de workflows passaram tanto com uma linha de typecheck substituída por texto impresso como com a referência ao ambiente de release ausente em memória. O parser YAML local leu os sete originais. Um mutante adicional que expirava o gate exatamente no segundo 3.600 sobreviveu. Próxima etapa é corrigir a instalação, os oráculos desses contratos e a instrução de CI, mantendo os YAMLs inativos.
+
+O caso público de instalação com arquivo vazio passou após a correção, incluindo a retomada. O teste de frescor passou com as duas fronteiras inclusivas. Os três testes de workflows passaram com os originais, e cada variante de CI produziu uma falha de asserção. O README identifica os dois arquivos necessários por stack. O relatório de auditoria entrou no inventário. A segunda rodada é a verificação integral, com o quickstart executado dentro do consumidor sintético.

@@ -1,4 +1,5 @@
 import json
+import errno
 import os
 from pathlib import Path
 import stat
@@ -37,16 +38,20 @@ class TrustBoundaryTests(LocalCase):
             for raw in (b"[]", b"{", b'{"required":[],"required":[]}', b'{"optional":NaN}'):
                 with self.assertRaises(Invalid):
                     profile(raw)
+            duplicated = json.dumps(config).replace('"schema": 1', '"schema": 1, "schema": 1')
+            with self.assertRaisesRegex(Invalid, "duplicate_field"):
+                profile(duplicated.encode())
 
     def test_paths_rejected_before_open_and_reparse_on_parent_or_leaf(self):
         allowed = {"docs/spec.md"}
+        parent = self.base / "docs"
+        parent.mkdir()
+        (parent / "governanca.md").write_bytes(b"synthetic unselected")
         with patch("pathlib.Path.open", side_effect=AssertionError("unexpected read")):
             for name in ("../docs/spec.md", "docs/../docs/spec.md", "C:/spec.md", ".env", ".git/config",
                          "docs/governanca.md", "docs/spec.md:stream"):
                 with self.subTest(name=name), self.assertRaises(Invalid):
                     asset(self.base, name, allowed)
-        parent = self.base / "docs"
-        parent.mkdir()
         file = parent / "spec.md"
         file.write_bytes(b"synthetic")
         original = Path.lstat
@@ -64,10 +69,26 @@ class TrustBoundaryTests(LocalCase):
         link = self.base / "spec.md"
         try:
             link.symlink_to(target)
-        except (OSError, NotImplementedError):
+        except NotImplementedError:
             self.skipTest("link simbólico indisponível neste ambiente")
+        except OSError as exc:
+            if getattr(exc, "winerror", None) == 1314 or exc.errno in (errno.EPERM, errno.ENOTSUP):
+                self.skipTest("SO recusou symlink sem privilégio/suporte")
+            raise
         with self.assertRaises(ValueError):
             asset(self.base, "spec.md", {"spec.md"})
+
+    def test_asset_exact_size_limit_and_one_extra_byte(self):
+        name = "spec.md"
+        path = self.base / name
+        data = b"." * 131072
+        path.write_bytes(data)
+        self.assertEqual(asset(self.base, name, {name}), data)
+        with path.open("ab") as stream:
+            stream.write(b".")
+        with patch.object(Path, "open", side_effect=AssertionError("unexpected read")):
+            with self.assertRaisesRegex(Invalid, "file_too_large"):
+                asset(self.base, name, {name})
 
     def test_hard_link_if_supported(self):
         source = self.base / "source.txt"

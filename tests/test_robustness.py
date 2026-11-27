@@ -9,9 +9,74 @@ from support import BASE, LocalCase
 from workflowlib import tasks
 from workflowlib.local import Invalid, space_dir
 from workflow import parser
+from workflowlib.storage import session
 
 
 class RobustnessTests(LocalCase):
+    def test_processes_contend_for_one_slot(self):
+        self.init(capacity=1)
+        for name in ("a", "b", "c"):
+            self.add(name)
+        script = """
+import sys, time
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from workflowlib.local import Invalid
+from workflowlib.storage import session
+from workflowlib.tasks import claim
+base, worker = Path(sys.argv[2]), sys.argv[3]
+(base / worker).touch()
+deadline = time.monotonic() + 5
+while not all((base / name).exists() for name in ('one', 'two', 'three')):
+    if time.monotonic() > deadline:
+        raise TimeoutError
+    time.sleep(.02)
+try:
+    with session('synthetic', base=base) as db:
+        print(claim(db, worker)['id'])
+except Invalid as exc:
+    print(str(exc))
+"""
+        def contender(worker):
+            run = subprocess.run([sys.executable, "-I", "-B", "-c", script, str(BASE / "scripts"),
+                                  str(self.base), worker], capture_output=True, timeout=15, check=True)
+            self.assertEqual(run.stderr, b"")
+            return run.stdout.strip()
+        with ThreadPoolExecutor(3) as pool:
+            results = list(pool.map(contender, ("one", "two", "three")))
+        self.assertCountEqual(results, [b"a", b"no_work_available", b"no_work_available"])
+        self.assertEqual(self.move(tasks.report)["attempts"], 1)
+
+    def test_held_writer_times_out_without_changing_state(self):
+        self.init()
+        self.add("a")
+        with session(self.space, base=self.base):
+            with self.assertRaisesRegex(sqlite3.OperationalError, "locked"):
+                self.move(tasks.claim, "one")
+        self.assertEqual(self.move(tasks.report)["attempts"], 0)
+        self.assertEqual(self.move(tasks.claim, "two")["attempt"], 1)
+
+    def test_duplicate_submission_and_recovery_preserve_history(self):
+        self.init()
+        self.add("a")
+        self.move(tasks.claim, "one")
+        self.move(tasks.unsuccessful, "a", 1, "recover")
+        self.move(tasks.claim, "one")
+        before = self.move(tasks.events)
+        with self.assertRaisesRegex(Invalid, "stale_attempt"):
+            self.move(tasks.unsuccessful, "a", 1, "recover")
+        self.assertEqual(self.move(tasks.events), before)
+        self.move(tasks.review, "a", "one", 2, ["BC", "AC"])
+        before = self.move(tasks.events)
+        with self.assertRaisesRegex(Invalid, "invalid_transition"):
+            self.move(tasks.review, "a", "one", 2, ["BC", "AC"])
+        self.assertEqual(self.move(tasks.events), before)
+
+    def test_ambiguous_scalar_options(self):
+        with self.assertRaisesRegex(Invalid, "invalid_arguments"):
+            parser().parse_args(["add", "a", "--title", "S", "--criterion", "AC=A",
+                                 "--priority", "1", "--priority", "2"])
+
     def add(self, task):
         return self.move(tasks.add, task, "Synthetic", 5, ["AC=One", "BC=Two"])
 
@@ -37,6 +102,9 @@ class RobustnessTests(LocalCase):
             self.assertEqual([r["state"] for r in pool.map(fail, active)], ["blocked", "blocked"])
         self.assertEqual(self.move(tasks.available), ["c", "d"])
         self.assertEqual(self.move(tasks.report)["states"]["running"], 0)
+        history = self.move(tasks.events)
+        self.assertCountEqual([(e["task"], e["attempt"], e["reason"]) for e in history if e["action"] == "fail"],
+                              [("a", 1, "worker_failed"), ("b", 1, "worker_failed")])
 
     def test_process_exit_before_commit(self):
         self.init()

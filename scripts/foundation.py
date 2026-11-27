@@ -37,7 +37,9 @@ REQUIRED = (
     "tests/fixtures/gates/sonarqube.json", "tests/fixtures/gates/junit.xml", "tests/test_gates.py",
     "docs/gates.md",
     "scripts/workflowlib/context.py", "tests/test_context.py", "docs/contexto.md", "templates/prompt-compacto.md",
-    "pilot/fixtures/candidate.json",
+    "pilot/fixtures/candidate.json", "docs/quickstart.md", "docs/validacao-v04.md",
+    "scripts/mutations.py", "scripts/adopt.py", "tests/test_adoption.py",
+    "scripts/workflowlib/routing.py", "tests/test_routing.py", "docs/integracoes.md", "docs/auditoria-v04.md",
 ) + tuple(f"skills/{name}/SKILL.md" for name in SKILLS)
 
 
@@ -56,8 +58,8 @@ def directory(path):
     return path
 
 
-def target(raw):
-    root = directory(BASE)
+def target(raw, base=None):
+    root = directory(BASE if base is None else base)
     if raw == ".":
         return root
     # Uma gramática portátil também exclui UNC, ADS e normalizações Win32.

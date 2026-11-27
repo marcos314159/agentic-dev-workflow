@@ -179,7 +179,9 @@ def report(db, run, *, source=BASE, now=None):
     if digest(raw) != stored["checksum"]:
         raise Invalid("invalid_evidence")
     obj = json_data(raw)
-    if (type(obj) is not dict or type(obj.get("checks")) is not dict or type(obj.get("created")) is not int
+    if (type(obj) is not dict or set(obj) != {"schema", "id", "task", "attempt", "profile", "created", "checks"}
+            or type(obj["checks"]) is not dict or type(obj["created"]) is not int
+            or (obj["attempt"] is not None and type(obj["attempt"]) is not int)
             or type(obj.get("schema")) is not int or obj["schema"] != 1
             or any(obj.get(key) != stored[key] for key in ("id", "profile", "task", "attempt"))):
         raise Invalid("invalid_evidence")

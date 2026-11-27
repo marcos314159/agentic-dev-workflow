@@ -54,6 +54,9 @@ class GateTests(LocalCase):
         self.assertTrue(result["approved"])
         self.assertEqual(next(c["status"] for c in result["checks"] if c["id"] == "junit"), "missing")
         with session(self.space, base=self.base) as db:
+            for offset in (0, gates.TTL):
+                view = gates.report(db, result["id"], source=source, now=result["created"] + offset)
+                self.assertTrue(view["approved"])
             for offset in (-1, gates.TTL + 1):
                 view = gates.report(db, result["id"], source=source, now=result["created"] + offset)
                 self.assertFalse(view["approved"])
@@ -82,10 +85,31 @@ class GateTests(LocalCase):
             db.execute("UPDATE gate_runs SET evidence=?", ('{"approved":true}',))
         with self.assertRaisesRegex(Invalid, "invalid_evidence"):
             self.move(gates.report, result["id"])
+
         with session(self.space, base=self.base) as db:
             db.execute("UPDATE gate_runs SET evidence=?", (b"SYNTHETIC",))
         with self.assertRaisesRegex(Invalid, "invalid_evidence"):
             self.move(gates.report, result["id"])
+
+    def test_report_requires_explicit_binding_fields(self):
+        self.init()
+        result = gates.execute(self.space, base=self.base)
+        with session(self.space, base=self.base) as db:
+            raw = json.loads(db.execute("SELECT evidence FROM gate_runs").fetchone()[0])
+            del raw["attempt"]
+            edited = gates.pack(raw)
+            db.execute("UPDATE gate_runs SET evidence=?,checksum=?", (edited, gates.digest(edited.encode())))
+        with self.assertRaisesRegex(Invalid, "invalid_evidence"):
+            self.move(gates.report, result["id"])
+
+    def test_report_failure_rolls_back_new_run(self):
+        self.init()
+        with patch.object(gates, "report", side_effect=OSError("synthetic")), self.assertRaises(OSError):
+            gates.execute(self.space, base=self.base)
+        with session(self.space, base=self.base) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM gate_runs").fetchone()[0], 0)
+        retry = gates.execute(self.space, base=self.base)
+        self.assertTrue(retry["approved"])
 
     def test_unreviewed_program_and_changed_policy_prevent_execution(self):
         self.init()

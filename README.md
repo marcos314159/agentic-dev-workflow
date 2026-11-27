@@ -1,6 +1,6 @@
 # Agentic Development Workflow
 
-Foundation v0.1 é um kit local para planejar, implementar, verificar e revisar mudanças com assistência de IA. Esta distribuição inclui instruções, modelos e uma CLI de diagnóstico. O uso inicial requer uma worktree, Python 3.9 ou superior, Git e PowerShell. A execução de referência usa Windows e inferência remota apenas pelo agente escolhido pelo operador.
+Foundation v0.4 é um kit offline para planejar, implementar, verificar e revisar mudanças. Inclui diagnóstico, piloto executável, quadro SQLite, gates e handoff local. Comece pelo [quickstart](docs/quickstart.md). Os [resultados da v0.4](docs/validacao-v04.md) registram a suíte, os testes de mutação e a validação de adoção.
 
 ## Primeira execução
 
@@ -50,12 +50,12 @@ Em `--root`, use componentes com letras ASCII, números, sublinhado, ponto ou h�
 | [scripts](scripts/) e [tests](tests/) | CLI local e testes offline da distribuição completa. |
 | [PROGRESS.md](PROGRESS.md) | Etapas concluídas, evidência e ponto de retomada. |
 
-Codex, Copilot, Antigravity e Orca podem usar os mesmos arquivos como contexto explícito. No cliente escolhido, indique o AGENTS.md do projeto e o SKILL.md da etapa. Essa adoção manual dispensa plugins específicos. A validação de estrutura é destinada a uma cópia integral da fundação. Para adoção seletiva em outro projeto, adapte o inventário e os comandos ao layout do consumidor.
+Para instalar o kit em um consumidor e testar a retirada, siga o [procedimento de adoção](docs/quickstart.md#instalar-e-retirar). Codex, Copilot, Antigravity e Orca podem receber o AGENTS.md do projeto e o SKILL.md da etapa como contexto explícito. A validação estrutural se aplica à cópia integral. O [contrato de integração](docs/integracoes.md) descreve encaminhamento, retomada e revisão com mocks locais.
 
 ### Templates de CI e entrega
 
-Os [workflows](templates/workflows/) ficam inativos na distribuição. Antes de uma adoção aprovada, revise a revisão fixa do checkout, os comandos, runners e permissões. Copie apenas o YAML escolhido para `.github/workflows/` no consumidor. A verificação de segurança desta fundação acusa qualquer workflow ativo, inclusive um aprovado no consumidor. Adapte essa política no consumidor se ele adotar CI.
+Os exemplos ficam inativos na distribuição. Os modelos Python, JavaScript/TypeScript, Web estática e .NET dependem de `analysis.yml` no mesmo diretório de workflows do consumidor. O par exige locks, regras e testes do projeto. Os comandos de `ci.yml` e do job de verificação de `entrega.yml` pressupõem a distribuição Foundation na raiz do checkout. Uma instalação em `foundation-kit/` exige escolher a verificação própria do consumidor. Antes de uma ativação aprovada, confira a revisão fixa do checkout, os comandos, runners e permissões. A verificação de segurança sinaliza workflows ativos na raiz examinada. Consulte os [templates](templates/workflows/) e o [contrato de CI](docs/ci.md).
 
 O modelo de CI executa testes e valida a estrutura em pull requests com permissão de leitura. O modelo de entrega é manual. Ele exige uma referência de tag protegida iniciada por `v`, repete os testes e cria uma GitHub Release com a tag existente. Antes da ativação, configure regras que impeçam mover/excluir a tag e configure o ambiente `release` com revisores humanos obrigatórios e sem autoaprovação. O job de publicação recebe escrita apenas em conteúdo. A configuração e a disponibilidade dessas proteções precisam ser confirmadas no repositório consumidor.
 
-As [decisões arquiteturais](docs/decisoes.md) descrevem os compromissos da versão. Consulte o [relatório de entrega](docs/entrega.md) para os resultados e limites observados nesta execução.
+As [decisões arquiteturais](docs/decisoes.md) registram a origem da fundação. O [relatório v0.1](docs/entrega.md) conserva a referência histórica. Os resultados atuais estão na [entrega v0.4](docs/validacao-v04.md).
