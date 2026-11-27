@@ -16,7 +16,7 @@ SKILLS = (
     "revisao-codigo", "revisao-seguranca", "simplificacao",
 )
 REQUIRED = (
-    ".gitignore", "README.md", "AGENTS.md", "PROGRESS.md",
+    ".gitignore", ".gitattributes", "README.md", "AGENTS.md", "PROGRESS.md",
     "docs/decisoes.md", "docs/governanca.md", "docs/entrega.md",
     "templates/AGENTS.md", "templates/especificacao.md", "templates/issue.md",
     "templates/aceitacao.md", "templates/pull-request.md", "templates/revisao.md",

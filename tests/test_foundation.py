@@ -170,7 +170,7 @@ class EnvironmentTests(unittest.TestCase):
         patterns = ("docs/*.md", "templates/*.md", "templates/workflows/*.yml", "templates/gates/*.json",
                     "skills/*/SKILL.md", "pilot/*.md", "pilot/*.py", "pilot/fixtures/*.json",
                     "scripts/*.py", "scripts/workflowlib/*.py", "tests/*.py", "tests/fixtures/gates/*")
-        expected = {"AGENTS.md", "README.md", "PROGRESS.md", ".gitignore"}
+        expected = {"AGENTS.md", "README.md", "PROGRESS.md", ".gitignore", ".gitattributes"}
         for pattern in patterns:
             expected.update(path.relative_to(BASE).as_posix() for path in BASE.glob(pattern) if path.is_file())
         self.assertEqual(set(foundation.REQUIRED), expected)

@@ -1,0 +1,6 @@
+# Normalize text across Windows, Linux and macOS; let Git detect binary files.
+* text=auto eol=lf
+
+# Windows command scripts retain their native line endings.
+*.bat text eol=crlf
+*.cmd text eol=crlf
