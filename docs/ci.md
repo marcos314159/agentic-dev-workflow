@@ -24,3 +24,9 @@ Os quatro modelos aceitam também `workflow_call`. Para uma futura entrega aprov
       contents: read
     uses: ./.github/workflows/javascript.yml
 ```
+
+## Segurança de dependências antes da ativação
+
+Os exemplos de CI ainda não aplicam Socket Firewall, validação de identidade, idade mínima de publicação ou revisão automática de dependências. Antes de ativar um modelo, o operador deve definir um controle equivalente verificável de filtragem e procedência, revisar manifests/locks e restringir os destinos de rede. Prefira registry aprovado, cache confiável, versões fixadas e integridade; não exponha credenciais a dependências ou scripts de PR. A auditoria posterior não substitui o controle prévio ao download e à execução. Não instale ferramentas de segurança no runner a partir de versões flutuantes sem revisão.
+
+Defina também checks de duplicação/complexidade e revisão independente de fallbacks e comentários para código novo, conforme a stack. Valide com casos positivos e negativos antes de torná-los obrigatórios. Não configure mais de um detector equivalente sem necessidade demonstrada. Os YAMLs deste kit permanecem inativos.

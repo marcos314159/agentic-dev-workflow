@@ -19,6 +19,20 @@ O maior impacto determina o risco. A permissão para implementar uma tarefa term
 - Use exemplos sintéticos. Mantenha segredos em cofre aprovado e dados de clientes em ambiente autorizado. Agentes remotos recebem somente o contexto autorizado e sanitizado. Evite dumps de ambiente, configuração Git completa, logs brutos, diffs de dados e transcrições.
 - Descreva falhas com identificadores estáveis e resultados. Diante de possível exposição, evite copiar a ocorrência para chats, issues ou relatórios.
 
+## Dependências e cadeia de suprimentos
+
+- A proposta de nova dependência, atualização, alteração de lockfile ou instalação é de risco alto. Confirme necessidade, identidade exata, versão, origem, dependências transitivas, scripts, vulnerabilidades e escopo de rede antes de solicitar autorização humana. Use a skill de segurança de dependências. Uma dependência existente não tem autorização perpétua para atualização.
+- Para instalações locais autorizadas com npm ou pip, use Socket Firewall (`sfw`) e a política de versões, scripts e integridade do consumidor. Se a ferramenta estiver indisponível, a análise for inconclusiva ou houver alerta relevante, pare e encaminhe ao operador; não instale por outro caminho. Exceções e outros gerenciadores exigem decisão humana específica e controle equivalente verificado.
+- Não desabilite sandbox, proxy, TLS, filtros, scripts bloqueados ou regras de aprovação para concluir uma instalação. Não use executores de pacotes, scripts auxiliares, URLs alternativas ou outro agente para contornar bloqueios. Uma aprovação assistida por IA não substitui a autorização humana exigida.
+- Socket, regras de comandos, configurações de gerenciador e arquivos Markdown são camadas complementares, não isolamento inviolável. Bloqueio de rede, menor privilégio, cache confiável, ausência de segredos e revisão do lockfile continuam necessários. Não presuma que um pacote sem alerta seja seguro.
+- Em CI, só habilite instalação automática após revisão do lockfile, origem, integridade, política de execução e controles equivalentes de cadeia de suprimentos no runner. Não exponha credenciais a código ou dependências de PR. Os templates atuais são inativos e não implementam um firewall de pacotes.
+
+## Revisão independente e simplicidade
+
+Para alterações médias ou superiores, o revisor deve receber uma sessão independente quando disponível, com objetivo, critérios, revisão exata e fontes necessárias. Faça a primeira avaliação antes de ler justificativas do executor; consulte decisões anteriores depois para confirmar requisitos, não para substituir evidência. Registre limitações se a independência não puder ser obtida. Não use esse procedimento como autorização para enviar código a outro provedor.
+
+Verifique duplicação literal e semântica, fallback sem cenário comprovado, tratamento de exceção que mascara falha, código morto e abstração prematura. Preserve invariantes, verificações de segurança em fronteiras distintas e recuperação exigida por contrato. Não remova controle apenas para reduzir linhas; peça teste de equivalência e correção mínima.
+
 ## Interrupção, recuperação e incidente
 
 1. Ao sair do escopo, detectar arquivo sensível, falha de isolamento ou ação externa imprevista, interrompa o comando local com Ctrl+C. Suspenda novas tarefas e encaminhe o evento ao responsável.
