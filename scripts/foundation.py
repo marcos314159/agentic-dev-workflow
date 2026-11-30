@@ -13,7 +13,7 @@ import sys
 BASE = Path(__file__).absolute().parent.parent
 SKILLS = (
     "planejamento", "implementacao", "verificacao",
-    "revisao-codigo", "revisao-seguranca", "simplificacao",
+    "revisao-codigo", "revisao-seguranca", "simplificacao", "seguranca-dependencias",
 )
 REQUIRED = (
     ".gitignore", ".gitattributes", "README.md", "AGENTS.md", "PROGRESS.md",

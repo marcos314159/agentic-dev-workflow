@@ -36,7 +36,7 @@ Em `--root`, use componentes com letras ASCII, números, sublinhado, ponto ou h�
 
 1. Preencha [a especificação](templates/especificacao.md) e [os critérios de aceitação](templates/aceitacao.md). Use identificadores estáveis para os critérios.
 2. Delimite responsável, worktree, arquivos e risco com o [modelo de issue](templates/issue.md). Consulte a [governança](docs/governanca.md) antes da execução.
-3. Forneça ao agente as instruções do projeto, o caminho da especificação e a skill da etapa. Trabalhe com contexto curto, dados sintéticos e um critério verificável por vez.
+3. Forneça ao agente as instruções do projeto, o caminho da especificação e a skill da etapa. Trabalhe com contexto curto, dados sintéticos e um critério verificável por vez. Antes de propor ou instalar pacotes, siga a [skill de segurança de dependências](skills/seguranca-dependencias/SKILL.md).
 4. Registre a evidência no [relatório de verificação](templates/verificacao.md). Use os modelos de [pull request](templates/pull-request.md) e [revisão](templates/revisao.md) para a decisão de integração.
 
 ## Organização e adoção
@@ -46,7 +46,7 @@ Em `--root`, use componentes com letras ASCII, números, sublinhado, ponto ou h�
 | [AGENTS.md](AGENTS.md) | Regras para manter esta infraestrutura. |
 | [docs](docs/) | Governança, decisões arquiteturais e relatório da execução. |
 | [templates](templates/) | Copie os modelos necessários e adapte os campos ao consumidor. O [AGENTS.md de projeto](templates/AGENTS.md) é o ponto de entrada. |
-| [skills](skills/) | Seis procedimentos independentes em SKILL.md. Abra o arquivo da etapa desejada. |
+| [skills](skills/) | Sete procedimentos independentes em SKILL.md. Abra o arquivo da etapa desejada. |
 | [scripts](scripts/) e [tests](tests/) | CLI local e testes offline da distribuição completa. |
 | [PROGRESS.md](PROGRESS.md) | Etapas concluídas, evidência e ponto de retomada. |
 

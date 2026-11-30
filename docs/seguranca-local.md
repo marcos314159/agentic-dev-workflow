@@ -9,6 +9,8 @@
 | Quadro SQLite | Transações, limites, vínculo com a tentativa, integridade referencial, validação de esquema, último evento e cobertura de critérios ao reabrir. | O arquivo é de um operador local confiável. Alterações coerentes em banco e histórico podem escapar à detecção. O nome do worker é um identificador, sem autenticação. |
 | Aprovação | Submissão exige todos os IDs da tarefa e conclusão exige revisão da tentativa vigente. | O operador atesta os critérios manuais. Um conjunto de IDs declarado pelo worker, isoladamente, não prova a qualidade do código nem a identidade do revisor. |
 
+O check `workflow.py policy` cobre apenas `AGENTS.md` e `docs/governanca.md`. A presença da skill `seguranca-dependencias` no inventário não comprova a integridade de seu conteúdo nem a aprovação humana. Antes da adoção e de qualquer atualização, o operador deve identificar a revisão Git aprovada da distribuição e conferir os arquivos do kit contra ela, inclusive a skill, conforme `docs/quickstart.md`. O resultado do verificador local não substitui essa conferência independente.
+
 Use somente IDs e textos sintéticos ou previamente autorizados. O SQLite guarda títulos e descrições em claro. A projeção das saídas reduz divulgação acidental, mas um identificador pode conter informação privada. O diagnóstico legado só examina indicadores de nome na raiz. O sandbox, os controles de acesso, o armazenamento de segredos e a aprovação de publicação pertencem ao ambiente consumidor.
 
 ## Revisão v0.4
