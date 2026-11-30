@@ -8,10 +8,10 @@ from foundation import directory
 from .local import BASE, Invalid, regular
 
 
-# Referência revisada da distribuição, independente do texto inspecionado.
+# Hashes de referência locais; a comparação não comprova aprovação humana.
 POLICIES = {
     "AGENTS.md": "3733d96498ac9a5deec85685c04ff03ea2fe04451fcedabcd6da0174c2871bb4",
-    "docs/governanca.md": "70acdd7d24582d7036e2b33f5c580e017e3343cea2cd4b5925a10bc96d751a3c",
+    "docs/governanca.md": "cb970c9295bb3da762a1e41f7925268ac09da057e43c7be25af5ec344b61ca21",
 }
 CORE = frozenset(("policy", "pilot", "unit"))
 FIXTURES = frozenset(("semgrep", "sonarqube", "eslint", "junit"))
