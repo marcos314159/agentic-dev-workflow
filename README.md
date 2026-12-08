@@ -1,6 +1,10 @@
 # Agentic Development Workflow
 
-Foundation v0.4 é um kit offline para planejar, implementar, verificar e revisar mudanças. Inclui diagnóstico, piloto executável, quadro SQLite, gates e handoff local. Comece pelo [quickstart](docs/quickstart.md). Os [resultados da v0.4](docs/validacao-v04.md) registram a suíte, os testes de mutação e a validação de adoção.
+> **Status: Em desenvolvimento ativo**
+>
+> **Último marco de validação documentado: Foundation v0.4.** O projeto continua evoluindo; mudanças posteriores a esse marco ainda estão em desenvolvimento e não devem ser interpretadas como funcionalidades já validadas na v0.4.
+
+A Foundation v0.4 é um kit offline para planejar, implementar, verificar e revisar mudanças. Inclui diagnóstico, piloto executável, quadro SQLite, gates e handoff local. Comece pelo [quickstart](docs/quickstart.md). Os [resultados da v0.4](docs/validacao-v04.md) registram a suíte, os testes de mutação e a validação de adoção.
 
 ## Primeira execução
 
@@ -58,4 +62,4 @@ Os exemplos ficam inativos na distribuição. Os modelos Python, JavaScript/Type
 
 O modelo de CI executa testes e valida a estrutura em pull requests com permissão de leitura. O modelo de entrega é manual. Ele exige uma referência de tag protegida iniciada por `v`, repete os testes e cria uma GitHub Release com a tag existente. Antes da ativação, configure regras que impeçam mover/excluir a tag e configure o ambiente `release` com revisores humanos obrigatórios e sem autoaprovação. O job de publicação recebe escrita apenas em conteúdo. A configuração e a disponibilidade dessas proteções precisam ser confirmadas no repositório consumidor.
 
-As [decisões arquiteturais](docs/decisoes.md) registram a origem da fundação. O [relatório v0.1](docs/entrega.md) conserva a referência histórica. Os resultados atuais estão na [entrega v0.4](docs/validacao-v04.md).
+As [decisões arquiteturais](docs/decisoes.md) registram a origem da fundação. O [relatório v0.1](docs/entrega.md) conserva a referência histórica. Os resultados atuais da Foundation v0.4 estão na [entrega v0.4](docs/validacao-v04.md).
