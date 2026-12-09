@@ -52,7 +52,6 @@ For `--root`, use components containing ASCII letters, numbers, underscores, dot
 | [templates](templates/) | Copy the required templates and adapt their fields for the consuming project. The [project AGENTS.md](templates/AGENTS.md) is the entry point. |
 | [skills](skills/) | Seven independent procedures, each in a SKILL.md file. Open the file for the stage you need. |
 | [scripts](scripts/) and [tests](tests/) | Local CLI and offline tests for the complete distribution. |
-| [PROGRESS.md](PROGRESS.md) | Completed stages, evidence, and the resumption point. |
 
 To install the kit in a consuming project and test its removal, follow the [adoption procedure](docs/quickstart.md#instalar-e-retirar). Codex, Copilot, Antigravity, and Orca can receive the project's AGENTS.md and the relevant stage's SKILL.md as explicit context. Structural validation applies to the complete copy. The [integration contract](docs/integracoes.md) describes routing, resumption, and review using local mocks.
 
